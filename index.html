@@ -324,6 +324,17 @@ html{scroll-snap-type:y proximity}
   box-shadow:0 4px 12px rgba(201,162,39,.35);animation:bobdown 1.6s ease-in-out infinite}
 @keyframes bobdown{0%,100%{transform:translateY(0)}50%{transform:translateY(7px)}}
 .screen.in>.sdown.show{opacity:1;pointer-events:auto}
+   /* unfolded page shrinks to fit the phone screen, so the scroll-down arrow is always visible */
+#s2{padding:40px 18px 64px}
+#s2 .scroll{width:min(310px,82vw)}
+#s2 .inv{font-size:clamp(.95rem,2.4svh,1.18rem);line-height:1.45;padding-top:4px}
+#s2 .inv .q{font-size:clamp(1.7rem,4.2svh,2.3rem);line-height:1.15}
+#s2 .inv .raina{font-size:clamp(2.8rem,7.4svh,4rem)}
+#s2 .arch{width:auto;height:clamp(150px,29svh,262px);aspect-ratio:210/262;margin:8px auto;border-radius:50% 50% 14px 14px / 40% 40% 14px 14px}
+#s2 .hosted b{font-size:clamp(1.6rem,3.8svh,2.1rem)}
+#s2 .details{padding-bottom:10px}
+   /* arrow directly under the unfolded page (no gap) */
+#s2>.sdown{position:relative;left:auto;bottom:auto;margin:10px 0 0;transition:opacity .4s}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 </head>
@@ -711,8 +722,11 @@ const scrollEl=document.getElementById("scroll");
 function openScroll(){
   if(scrollEl.classList.contains("open"))return;
   scrollEl.classList.add("open"); buzz(30); burst(70);
-  const a=document.querySelector("#s2 .sdown");            // arrow appears once the invitation has opened
-  setTimeout(()=>a&&a.classList.add("show"),3200);
+  const a=document.querySelector("#s2 .sdown");
+  const showArrow=()=>a&&a.classList.add("show");
+  const paper=scrollEl.querySelector(".paper");
+  paper.addEventListener("transitionend",ev=>{if(ev.propertyName==="max-height")showArrow()},{once:true});  // as soon as it has unfolded
+  setTimeout(showArrow,3000);                                                                              // safety fallback
 }
 scrollEl.addEventListener("click",openScroll);               // tapping still works as a fallback
 if("IntersectionObserver" in window){                        // ...but it opens by itself when scrolled into view
