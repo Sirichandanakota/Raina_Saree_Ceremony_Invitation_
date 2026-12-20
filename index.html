@@ -130,7 +130,7 @@ main{padding:28px 12px 120px}
   border:1.5px solid rgba(201,162,39,.55);
   box-shadow:0 0 0 6px rgba(248,200,220,.4),0 24px 60px rgba(244,166,193,.45);
   display:flex;flex-direction:column;align-items:center;justify-content:center;padding:70px 26px 150px;
-    opacity:0;transform:scale(.98);transition:opacity 1s,transform 1s}
+  opacity:0;transform:scale(.98);transition:opacity 1s,transform 1s}
 .screen.in{opacity:1;transform:none}
 .screen>*{position:relative;z-index:2}
 .flora{position:absolute;z-index:1;pointer-events:none}
@@ -324,7 +324,7 @@ html{scroll-snap-type:y proximity}
   box-shadow:0 4px 12px rgba(201,162,39,.35);animation:bobdown 1.6s ease-in-out infinite}
 @keyframes bobdown{0%,100%{transform:translateY(0)}50%{transform:translateY(7px)}}
 .screen.in>.sdown.show{opacity:1;pointer-events:auto}
-   /* unfolded page shrinks to fit the phone screen, so the scroll-down arrow is always visible */
+/* unfolded page shrinks to fit the phone screen, so the scroll-down arrow is always visible */
 #s2{padding:40px 18px 64px}
 #s2 .scroll{width:min(310px,82vw)}
 #s2 .inv{font-size:clamp(.95rem,2.4svh,1.18rem);line-height:1.45;padding-top:4px}
@@ -333,7 +333,25 @@ html{scroll-snap-type:y proximity}
 #s2 .arch{width:auto;height:clamp(150px,29svh,262px);aspect-ratio:210/262;margin:8px auto;border-radius:50% 50% 14px 14px / 40% 40% 14px 14px}
 #s2 .hosted b{font-size:clamp(1.6rem,3.8svh,2.1rem)}
 #s2 .details{padding-bottom:10px}
-   /* arrow directly under the unfolded page (no gap) */
+/* pages 3 and 4 shrink to the same size as pages 1 and 2 */
+#s5{padding:40px 16px 64px;justify-content:center}
+#s5 h2{font-size:clamp(2rem,5svh,2.6rem);line-height:1.1}
+#s5 .eyebrow{margin:4px 0 clamp(8px,2svh,20px)!important;font-size:.6rem}
+#s5 .einv{padding:clamp(14px,2.6svh,28px) 14px clamp(14px,2.4svh,24px);margin-bottom:0}
+#s5 .einv .date{font-size:clamp(2.2rem,5.6svh,3.2rem)}
+#s5 .einv h4{margin:2px 0}
+#s5 .einv .slot{margin:clamp(6px,1.2svh,14px) 0}
+#s5 .einv .venue{margin:clamp(8px,1.6svh,18px) 0;padding:clamp(8px,1.4svh,14px) 0}
+#s5 .einv .actions{margin-top:clamp(8px,1.6svh,16px)!important}
+#s5 .einv .btn{padding:10px 20px;font-size:.8rem}
+
+#s6{padding:38px 16px 60px;justify-content:center}
+#s6 h2{font-size:clamp(1.7rem,4.4svh,2.4rem);line-height:1.1}
+#s6 .arch{width:auto;height:clamp(130px,31svh,300px);aspect-ratio:210/262;margin:clamp(6px,1.4svh,14px) auto;border-radius:50% 50% 14px 14px / 40% 40% 14px 14px}
+#s6>p{font-size:clamp(.95rem,2.2svh,1.1rem)!important;margin:0 0 clamp(8px,1.6svh,16px)!important}
+#s6 .count{margin:clamp(4px,1svh,10px) 0 clamp(8px,1.6svh,16px)}
+#s6 .thanks{margin-top:clamp(10px,2svh,22px);font-size:clamp(.95rem,2.2svh,1.2rem);line-height:1.35}
+/* arrow directly under the unfolded page (no gap) */
 #s2>.sdown{position:relative;left:auto;bottom:auto;margin:10px 0 0;transition:opacity .4s}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
@@ -582,10 +600,7 @@ html{scroll-snap-type:y proximity}
     <p style="font-family:var(--serif);font-style:italic;font-size:1.1rem;margin:2px 0 18px">Tap to shower her with lotus petals</p>
     <button class="btn pink glow" id="blessBtn">🌸 Shower Blessings</button>
     <div class="count"><b id="blessCount">0</b> blessings sent</div>
-    <div class="share">
-      <button class="btn" id="whatsappBtn">💬 Share on WhatsApp</button>
-      <button class="btn line" id="copyBtn">🔗 Copy Link</button>
-    </div>
+    
     <div class="thanks">Your presence will make the occasion complete.<br>With love — Shruti &amp; Chiru</div>
   </section>
 </main>
@@ -757,36 +772,6 @@ let blessings=0;try{blessings=parseInt(localStorage.getItem("raina-blessings")||
 const bc=document.getElementById("blessCount");bc.textContent=blessings;
 function bless(){blessings++;bc.textContent=blessings;try{localStorage.setItem("raina-blessings",blessings)}catch(e){}buzz(25);burst(45);toast("Blessings sent to Raina 🌸")}
 document.getElementById("blessBtn").onclick=bless;document.getElementById("fab").onclick=bless;
-
-const base = location.origin + location.pathname;
-
-/* One message for BOTH buttons: Saree Ceremony details */
-function inviteMessage(){
-  const day = ev => {
-    let t = `📅 *${ord(ev.day)} ${MONTHS[CONFIG.month-1]} (${weekday(ev.day)}) — ${ev.title}*\n`;
-    t += ev.lines.map(l => `⏰ ${l[0]} — ${l[1]}`).join("\n");
-    t += `\n📍 ${ev.venue}, ${ev.area}`;
-    if (ev.dress) t += `\n👗 Dress code: Only ${ev.dress.label}`;
-    return t;
-  };
-  return `🌸 You are cordially invited! 🌸\n\n` +
-    `Shruti & Chiru invite you to join in the occasion of the Saree Ceremony of our daughter *Raina*.\n\n` +
-    day(CONFIG.events[2]) +
-    `\n\n🔗 Open your invitation: ${base}`;
-}
-
-document.getElementById("whatsappBtn").onclick = () => {
-  window.open("https://wa.me/?text=" + encodeURIComponent(inviteMessage()), "_blank", "noopener");
-};
-
-document.getElementById("copyBtn").onclick = async () => {
-  try {
-    await navigator.clipboard.writeText(inviteMessage());
-    toast("Invitation message copied ✨");
-  } catch (e) {
-    prompt("Copy this message:", inviteMessage());
-  }
-};
 
 </script>
 </body>
