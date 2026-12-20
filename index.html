@@ -130,7 +130,7 @@ main{padding:28px 12px 120px}
   border:1.5px solid rgba(201,162,39,.55);
   box-shadow:0 0 0 6px rgba(248,200,220,.4),0 24px 60px rgba(244,166,193,.45);
   display:flex;flex-direction:column;align-items:center;justify-content:center;padding:70px 26px 150px;
-  opacity:0;transform:translateY(40px) scale(.98);transition:opacity 1s,transform 1s}
+    opacity:0;transform:scale(.98);transition:opacity 1s,transform 1s}
 .screen.in{opacity:1;transform:none}
 .screen>*{position:relative;z-index:2}
 .flora{position:absolute;z-index:1;pointer-events:none}
@@ -315,7 +315,7 @@ main{padding:28px 12px 120px}
 
 /* ---------- scroll-down arrows ---------- */
 html{scroll-snap-type:y proximity}
-.screen{scroll-snap-align:center}
+.screen{scroll-snap-align:start;scroll-margin-top:14px}
 .screen>.sdown{position:absolute;left:50%;bottom:14px;margin-left:-26px;z-index:7;width:52px;display:flex;flex-direction:column;align-items:center;gap:2px;
   background:none;color:var(--sage);opacity:0;pointer-events:none;transition:opacity 1s}
 .screen>.sdown span{font-family:var(--caps);font-size:.52rem;letter-spacing:.22em;text-transform:uppercase;white-space:nowrap;color:#7a3b55;
@@ -560,7 +560,7 @@ html{scroll-snap-type:y proximity}
       <div class="rod"></div>
     </div>
     
-    <button class="sdown" data-next="s5" aria-label="Scroll down"><span>Scroll down</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l6 6 6-6M6 13l6 6 6-6"/></svg></button>
+    <button class="sdown show" data-next="s5" aria-label="Scroll down"><span>Scroll down</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l6 6 6-6M6 13l6 6 6-6"/></svg></button>
   </section>
 
   <!-- ================= CARD 3 · Celebrations (full invitations shown directly) ================= -->
@@ -722,11 +722,6 @@ const scrollEl=document.getElementById("scroll");
 function openScroll(){
   if(scrollEl.classList.contains("open"))return;
   scrollEl.classList.add("open"); buzz(30); burst(70);
-  const a=document.querySelector("#s2 .sdown");
-  const showArrow=()=>a&&a.classList.add("show");
-  const paper=scrollEl.querySelector(".paper");
-  paper.addEventListener("transitionend",ev=>{if(ev.propertyName==="max-height")showArrow()},{once:true});  // as soon as it has unfolded
-  setTimeout(showArrow,3000);                                                                              // safety fallback
 }
 scrollEl.addEventListener("click",openScroll);               // tapping still works as a fallback
 if("IntersectionObserver" in window){                        // ...but it opens by itself when scrolled into view
@@ -735,7 +730,7 @@ if("IntersectionObserver" in window){                        // ...but it opens 
 
 /* scroll-down arrows */
 document.querySelectorAll(".sdown").forEach(b=>b.addEventListener("click",()=>{
-  const t=document.getElementById(b.dataset.next); if(t)t.scrollIntoView({behavior:"smooth",block:"center"}); buzz(15);
+  const t=document.getElementById(b.dataset.next); if(t)t.scrollIntoView({behavior:"smooth",block:"start"}); buzz(15);
 }));
 
 /* =========================================================
